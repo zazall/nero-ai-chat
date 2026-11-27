@@ -3,7 +3,7 @@ import http from 'node:http';
 const PORT = Number(process.env.PORT || 8787);
 const API_BASE_URL = (process.env.API_BASE_URL || '').replace(/\/+$/, '');
 const API_KEY = process.env.API_KEY || '';
-const API_MODEL = process.env.API_MODEL || '';
+const API_MODEL = process.env.API_MODEL || 'auto';
 const ACCESS_TOKEN = process.env.NERO_ACCESS_TOKEN || '';
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '*';
 
