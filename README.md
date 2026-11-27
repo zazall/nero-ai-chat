@@ -1,39 +1,34 @@
 # NERO AI
 
-واجهة دردشة عربية داكنة مستوحاة من بساطة Claude، مع سجل محادثات محلي وربط بخادم API خاص.
+واجهة دردشة عربية داكنة مستوحاة من بساطة Claude، مع سجل محادثات محلي وربط بـ FreeLLMAPI عبر خادم وسيط.
 
 ## محتويات المستودع
 - `index.html`: الواجهة الأمامية، تعمل على GitHub Pages.
-- `server.mjs`: خادم وسيط يحفظ مفتاح مزوّد الذكاء الاصطناعي خارج المتصفح.
-- `.env.example`: أسماء متغيرات الإعداد المطلوبة.
+- `server.mjs`: خادم وسيط يحفظ مفتاح FreeLLMAPI خارج المتصفح.
+- `.env.example`: إعدادات الاتصال.
 - `.github/workflows/deploy.yml`: نشر الواجهة عبر GitHub Actions.
 
-## إعداد الخادم
+## إعداد FreeLLMAPI والخادم الوسيط
 
-يتطلب Node.js 20 أو أحدث على الجهاز الذي سيشغّل الخادم. انسخ `.env.example` إلى `.env` واملأ القيم الحقيقية:
+شغّل FreeLLMAPI على جهازك، وعنوان OpenAI-compatible الافتراضي هو `http://127.0.0.1:3001/v1`. أنشئ أو انسخ Unified API Key من لوحة FreeLLMAPI.
 
-- `API_BASE_URL`: عنوان API متوافق مع OpenAI وينتهي عادةً بـ `/v1`.
-- `API_KEY`: مفتاح API الخاص بالمزوّد — لا تضعه في ملفات الواجهة أو Git.
-- `API_MODEL`: معرّف النموذج الذي يقدمه مزوّدك.
-- `NERO_ACCESS_TOKEN`: رمز طويل وعشوائي لحماية الخادم عند نشره عبر Tunnel.
-- `ALLOWED_ORIGIN`: نطاق واجهة GitHub Pages بعد نشرها.
-
-ثم شغّل:
-
-```bash
-npm start
-```
+يتطلب خادم NERO Node.js 20 أو أحدث. في مجلد المشروع:
+1. انسخ `.env.example` إلى `.env`.
+2. ضع Unified API Key في `API_KEY`.
+3. اترك `API_BASE_URL=http://127.0.0.1:3001/v1` و`API_MODEL=auto` كما هما ما لم تغيّر منفذ FreeLLMAPI أو النموذج.
+4. أنشئ رمزاً عشوائياً طويلاً في `NERO_ACCESS_TOKEN`.
+5. شغّل `npm start`.
 
 اختبر الخادم بفتح `http://localhost:8787/health`. يجب أن يعرض `ok: true`.
 
-## ربط الواجهة بالخادم
-من إعدادات NERO AI أدخل Backend URL. محلياً استخدم `http://localhost:8787`، أو أدخل رابط HTTPS الذي يوفره Cloudflare Tunnel عند تشغيله. أدخل رمز `NERO_ACCESS_TOKEN` نفسه في خانة رمز الوصول. لا تدخل مفتاح المزوّد في المتصفح.
+## الوصول عبر Cloudflare Tunnel
+أنشئ Tunnel يوجّه نطاق HTTPS الخاص بك إلى `http://localhost:8787`. أبقِ جهازك وFreeLLMAPI وخادم NERO وTunnel قيد التشغيل. في واجهة NERO افتح الإعدادات وأدخل رابط HTTPS الخاص بالـ Tunnel ورمز `NERO_ACCESS_TOKEN`. لا تدخل Unified API Key في المتصفح؛ يبقى داخل ملف `.env` على جهازك.
 
 ## النشر على GitHub Pages
 تمت إضافة GitHub Actions workflow للنشر التلقائي عند كل تحديث على `main`. من إعدادات المستودع افتح **Settings → Pages** واختر **Build and deployment → Source: GitHub Actions** إذا لم يكن هذا الخيار مفعّلاً بعد. بعد نجاح Workflow سيظهر رابط الموقع في صفحة Pages.
 
-## ملاحظات
-- الواجهة لا تتصل بمزوّد الذكاء الاصطناعي مباشرة؛ كل الطلبات تمر عبر `server.mjs`.
-- الخادم حالياً يتوقع API متوافقاً مع صيغة OpenAI Chat Completions.
-- لا ترفع ملف `.env` أو مفاتيح API إلى المستودع.
-- GitHub Pages يستضيف الواجهة فقط. تشغيل الخادم يحتاج جهازاً أو استضافة مستقلة، ويجب أن يبقى متاحاً أثناء استخدام الدردشة.
+## الأمان
+- لا ترفع ملف `.env` أو مفاتيح FreeLLMAPI إلى GitHub.
+- لا تضع Unified API Key في إعدادات الواجهة؛ استخدم فقط رمز NERO_ACCESS_TOKEN.
+- غيّر `ALLOWED_ORIGIN` إلى نطاق GitHub Pages المنشور بدلاً من `*` بعد معرفة الرابط.
+- GitHub Pages يستضيف الواجهة فقط. FreeLLMAPI وخادم NERO يعملان على جهازك؛ يجب أن يبقى الجهاز متصلاً بالإنترنت.
