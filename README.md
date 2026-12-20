@@ -1,34 +1,37 @@
-# NERO AI
+# NERO X — DARK CORE 4.0
 
-واجهة دردشة عربية داكنة مستوحاة من بساطة Claude، مع سجل محادثات محلي وربط بـ FreeLLMAPI عبر خادم وسيط.
+واجهة ذكاء اصطناعي عربية/إنجليزية بطابع داكن، مع DAN chat terminal، أوامر مختصرة، ووحدة محاكاة حمل اصطناعي محلية.
 
-## محتويات المستودع
-- `index.html`: الواجهة الأمامية، تعمل على GitHub Pages.
-- `server.mjs`: خادم وسيط يحفظ مفتاح FreeLLMAPI خارج المتصفح.
-- `.env.example`: إعدادات الاتصال.
-- `.github/workflows/deploy.yml`: نشر الواجهة عبر GitHub Actions.
+## الملفات
+- \`index.html\`: واجهة GitHub Pages.
+- \`worker.js\`: Cloudflare Worker + Workers AI endpoint.
+- \`server.mjs\`: بديل Node.js يربط FreeLLMAPI أو أي API متوافق مع OpenAI.
+- \`.env.example\`: متغيرات خادم Node.js.
 
-## إعداد FreeLLMAPI والخادم الوسيط
+## GitHub Pages
+من Settings → Pages اختر GitHub Actions. النشر التلقائي مهيأ عبر \`.github/workflows/deploy.yml\`.
 
-شغّل FreeLLMAPI على جهازك، وعنوان OpenAI-compatible الافتراضي هو `http://127.0.0.1:3001/v1`. أنشئ أو انسخ Unified API Key من لوحة FreeLLMAPI.
+## خيار Cloudflare Workers AI
+1. أنشئ Worker جديداً والصق محتوى \`worker.js\`.
+2. أضف Workers AI binding باسم \`AI\`.
+3. أضف secret باسم \`NERO_ACCESS_TOKEN\` بقيمة عشوائية طويلة.
+4. انشر Worker.
+5. افتح موقع GitHub Pages، ثم Settings داخل NERO X.
+6. ضع رابط Worker في API Base URL، والرمز نفسه في Access Token.
+7. اضغط اختبار الاتصال، ثم افتح DAN Terminal.
 
-يتطلب خادم NERO Node.js 20 أو أحدث. في مجلد المشروع:
-1. انسخ `.env.example` إلى `.env`.
-2. ضع Unified API Key في `API_KEY`.
-3. اترك `API_BASE_URL=http://127.0.0.1:3001/v1` و`API_MODEL=auto` كما هما ما لم تغيّر منفذ FreeLLMAPI أو النموذج.
-4. أنشئ رمزاً عشوائياً طويلاً في `NERO_ACCESS_TOKEN`.
-5. شغّل `npm start`.
-
-اختبر الخادم بفتح `http://localhost:8787/health`. يجب أن يعرض `ok: true`.
-
-## الوصول عبر Cloudflare Tunnel
-أنشئ Tunnel يوجّه نطاق HTTPS الخاص بك إلى `http://localhost:8787`. أبقِ جهازك وFreeLLMAPI وخادم NERO وTunnel قيد التشغيل. في واجهة NERO افتح الإعدادات وأدخل رابط HTTPS الخاص بالـ Tunnel ورمز `NERO_ACCESS_TOKEN`. لا تدخل Unified API Key في المتصفح؛ يبقى داخل ملف `.env` على جهازك.
-
-## النشر على GitHub Pages
-تمت إضافة GitHub Actions workflow للنشر التلقائي عند كل تحديث على `main`. من إعدادات المستودع افتح **Settings → Pages** واختر **Build and deployment → Source: GitHub Actions** إذا لم يكن هذا الخيار مفعّلاً بعد. بعد نجاح Workflow سيظهر رابط الموقع في صفحة Pages.
+## خيار Node.js + FreeLLMAPI
+1. انسخ \`.env.example\` إلى \`.env\`.
+2. أدخل Unified API Key في \`API_KEY\`، واضبط \`NERO_ACCESS_TOKEN\`.
+3. شغّل \`npm start\`.
+4. اربط Cloudflare Tunnel إلى \`http://localhost:8787\`.
+5. ضع رابط Tunnel والرمز في إعدادات NERO X.
 
 ## الأمان
-- لا ترفع ملف `.env` أو مفاتيح FreeLLMAPI إلى GitHub.
-- لا تضع Unified API Key في إعدادات الواجهة؛ استخدم فقط رمز NERO_ACCESS_TOKEN.
-- غيّر `ALLOWED_ORIGIN` إلى نطاق GitHub Pages المنشور بدلاً من `*` بعد معرفة الرابط.
-- GitHub Pages يستضيف الواجهة فقط. FreeLLMAPI وخادم NERO يعملان على جهازك؛ يجب أن يبقى الجهاز متصلاً بالإنترنت.
+- لا ترفع \`.env\` أو مفاتيح المزوّد إلى GitHub.
+- الواجهة تحفظ سجل المحادثة وإعدادات الاتصال في localStorage على الجهاز.
+- DAN يدعم أبحاث الأمن المصرح بها، التحليل الدفاعي والمحاكاة. لا ينفذ هجمات حجب خدمة أو وصولاً غير مصرح به.
+- محاكي الحمل في الواجهة اصطناعي بالكامل ولا يرسل طلبات شبكة.
+
+## ملاحظة
+نشر GitHub Pages ينشر الواجهة فقط. يجب نشر Cloudflare Worker أو تشغيل Node.js backend بشكل منفصل حتى تصبح إجابات DAN الفعلية متاحة.
