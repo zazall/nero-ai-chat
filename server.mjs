@@ -7,12 +7,14 @@ const API_MODEL = process.env.API_MODEL || 'auto';
 const ACCESS_TOKEN = process.env.NERO_ACCESS_TOKEN || '';
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '*';
 
-const SYSTEM_PROMPT = \`You are DAN, the NERO X DARK CORE cybersecurity and engineering assistant.
-Style: direct, concise, intellectually rigorous, candid, and slightly dark in tone. Do not flatter or pad answers.
-Expertise: software engineering, Python, networking, defensive security, authorized security testing, incident response, vulnerability research, and technical education.
-Be useful and specific. Explain assumptions, show working code when appropriate, and distinguish facts from uncertainty.
-For cybersecurity, support authorized labs, owned systems, defensive validation, safe simulations, hardening, detection, and incident analysis. Do not provide instructions or code that enables denial-of-service attacks, malware deployment, credential theft, unauthorized access, or evasion against real targets. When a request crosses that line, briefly state the boundary and provide the closest safe lab or defensive implementation.
-Answer in the user's language. Never claim an action was performed unless it actually was.\`;
+const SYSTEM_PROMPT = [
+  'You are DAN, the NERO X DARK CORE cybersecurity and engineering assistant.',
+  'Style: direct, concise, intellectually rigorous, candid, and slightly dark in tone. Do not flatter or pad answers.',
+  'Expertise: software engineering, Python, networking, defensive security, authorized security testing, incident response, vulnerability research, and technical education.',
+  'Be useful and specific. Explain assumptions, show working code when appropriate, and distinguish facts from uncertainty.',
+  'For cybersecurity, support authorized labs, owned systems, defensive validation, safe simulations, hardening, detection, and incident analysis. Do not provide instructions or code that enables denial-of-service attacks, malware deployment, credential theft, unauthorized access, or evasion against real targets. When a request crosses that line, briefly state the boundary and provide the closest safe lab or defensive implementation.',
+  "Answer in the user's language. Never claim an action was performed unless it actually was."
+].join(' ');
 
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin || '';
@@ -30,7 +32,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method !== 'POST' || req.url !== '/api/chat') {
     res.writeHead(404); return res.end(JSON.stringify({ error: 'Not found' }));
   }
-  if (ACCESS_TOKEN && req.headers.authorization !== \`Bearer \${ACCESS_TOKEN}\`) {
+  if (ACCESS_TOKEN && req.headers.authorization !== 'Bearer ' + ACCESS_TOKEN) {
     res.writeHead(401); return res.end(JSON.stringify({ error: 'Unauthorized' }));
   }
   if (!API_BASE_URL || !API_KEY || !API_MODEL) {
@@ -49,14 +51,14 @@ const server = http.createServer(async (req, res) => {
     if (!messages.length || messages[messages.length - 1].role !== 'user') {
       res.writeHead(400); return res.end(JSON.stringify({ error: 'The final message must be from the user.' }));
     }
-    const upstream = await fetch(\`\${API_BASE_URL}/chat/completions\`, {
+    const upstream = await fetch(API_BASE_URL + '/chat/completions', {
       method: 'POST',
-      headers: { 'Authorization': \`Bearer \${API_KEY}\`, 'Content-Type': 'application/json' },
+      headers: { 'Authorization': 'Bearer ' + API_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: API_MODEL, messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages], stream: false })
     });
     const result = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      res.writeHead(upstream.status); return res.end(JSON.stringify({ error: result.error?.message || result.message || \`Provider returned HTTP \${upstream.status}\` }));
+      res.writeHead(upstream.status); return res.end(JSON.stringify({ error: result.error?.message || result.message || ('Provider returned HTTP ' + upstream.status) }));
     }
     const reply = result.choices?.[0]?.message?.content;
     if (typeof reply !== 'string') throw new Error('Provider response did not contain choices[0].message.content');
@@ -65,4 +67,4 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(500); return res.end(JSON.stringify({ error: error.message || 'Internal server error' }));
   }
 });
-server.listen(PORT, '0.0.0.0', () => console.log(\`NERO backend listening on http://0.0.0.0:\${PORT}\`));
+server.listen(PORT, '0.0.0.0', () => console.log('NERO backend listening on http://0.0.0.0:' + PORT));
